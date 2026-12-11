@@ -28,7 +28,7 @@ app.listen(3000, () => {
 reload(app);
 
 // MongoDb setup
-mongoose.connect("mongodb+srv://test:test@cluster0.4sl2b.mongodb.net/RPP?retryWrites=true&w=majority", {
+mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/RPP", {
     useNewUrlParser: true,
     useUnifiedTopology: true
 })
