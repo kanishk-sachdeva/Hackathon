@@ -100,20 +100,22 @@ passport.use(new LocalStrategy({
   usernameField: 'email',
   passwordField: 'password'
 },
-  function (email, password, done) {
-      Apply.findOne({ email: email }, function (err, user) {
-          if (err) { return done(err); }
-          if (!user) {
-              return done(null, false, { message: 'Incorrect username.' });
-          }
-          if (user.password != password) {
-              return done(null, false, { message: 'Incorrect password.' });
-          }
-          if (user.approved == false) {
-            return done(null, false, { message: 'Your Account is not Approved.' });
-          }
-          return done(null, user);
-      });
+  async function (email, password, done) {
+    try {
+      const user = await Apply.findOne({ email: email }).exec();
+      if (!user) {
+        return done(null, false, { message: 'Incorrect username.' });
+      }
+      if (user.password != password) {
+        return done(null, false, { message: 'Incorrect password.' });
+      }
+      if (user.approved == false) {
+        return done(null, false, { message: 'Your Account is not Approved.' });
+      }
+      return done(null, user);
+    } catch (err) {
+      return done(err);
+    }
   }
 ));
 
@@ -124,11 +126,13 @@ passport.serializeUser((user, done) => {
   return done(null, false);
 });
 
-passport.deserializeUser((id, done) => {
-  Apply.findById(id, (err, user) => {
-      if (err) return done(null, false);
-      return done(null, user);
-  })
+passport.deserializeUser(async (id, done) => {
+  try {
+    const user = await Apply.findById(id).exec();
+    return done(null, user);
+  } catch (err) {
+    return done(null, false);
+  }
 });
 
 
